@@ -36,6 +36,7 @@ jobs:
         run: |
           version=$(node -p 'require("./package.json").version')
           npm run desktop:mac -- --config.directories.output="release/v$version"
+          codesign --verify --deep --strict --verbose=2 "release/v$version/mac-arm64/象棋屏幕助手.app"
           node scripts/test-release.cjs "release/v$version/mac-arm64/象棋屏幕助手.app/Contents/MacOS/象棋屏幕助手"
           hdiutil verify "release/v$version/象棋屏幕助手-$version-arm64.dmg"
           cp "release/v$version/象棋屏幕助手-$version-arm64.dmg" "release/v$version/xiangqi-screen-assistant-$version-mac-arm64.dmg"

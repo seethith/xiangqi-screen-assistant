@@ -47,6 +47,7 @@
       "!dist/compliance/legacy/**/*"
     ],
     "asar": true,
+    "afterSign": "scripts/adhoc-sign-mac.cjs",
     "mac": {
       "category": "public.app-category.board-games",
       "target": [
