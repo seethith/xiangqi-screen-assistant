@@ -1,6 +1,6 @@
 {
   "name": "xiangqi-position-assistant",
-  "version": "1.5.3-beta.3",
+  "version": "1.6.0",
   "private": true,
   "description": "中国象棋中途局面助手",
   "scripts": {
@@ -13,10 +13,11 @@
     "desktop:win": "node scripts/build-windows.cjs",
     "desktop:pack": "electron-builder --dir",
     "desktop:capture-smoke": "electron . --capture-smoke",
-    "compliance:check": "python3 scripts/check-compliance.py",
+    "compliance:check": "node -e \"const fs=require('node:fs'),p=require('node:path');const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(e.name==='.DS_Store')fs.rmSync(f);}};walk('dist');\" && python3 scripts/check-compliance.py",
     "predesktop:mac": "node scripts/prepare-electron-notices.cjs",
     "desktop:tracking-test": "electron . --tracking-smoke",
-    "desktop:overlay-test": "electron . --overlay-smoke"
+    "desktop:overlay-test": "electron . --overlay-smoke",
+    "build:native-engine": "node scripts/build-native-engine.cjs"
   },
   "license": "GPL-3.0-or-later",
   "devDependencies": {
@@ -35,6 +36,7 @@
       "desktop/main.cjs",
       "desktop/preload.cjs",
       "desktop/overlay-layout.cjs",
+      "desktop/native-engine.cjs",
       "package.json",
       "LICENSE",
       "desktop/model-runtime.cjs",
@@ -59,6 +61,7 @@
         "desktop/main.cjs",
         "desktop/preload.cjs",
         "desktop/overlay-layout.cjs",
+        "desktop/native-engine.cjs",
         "package.json",
         "LICENSE",
         "desktop/model-runtime.cjs",
@@ -92,6 +95,7 @@
         "desktop/main.cjs",
         "desktop/preload.cjs",
         "desktop/overlay-layout.cjs",
+        "desktop/native-engine.cjs",
         "package.json",
         "LICENSE",
         "desktop/model-runtime.cjs",
@@ -113,7 +117,8 @@
     },
     "asarUnpack": [
       "desktop/models/*.onnx",
-      "desktop/vendor/**/*"
+      "desktop/vendor/**/*",
+      "dist/engine/*.nnue"
     ],
     "extraResources": [
       {

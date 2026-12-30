@@ -19,7 +19,7 @@ exports.run=async c=>{
  await wc.executeJavaScript('window.desktopAPI.openMini()');await settle(mini);
  c.resize(440,440);await settle(mini);c.save();const custom=mini.getBounds();c.startViewing();assert.deepEqual(mini.getBounds(),custom);
  c.closeMini();c.openMini();assert.deepEqual(mini.getBounds(),custom);checks.push('manual geometry survives reopening and relocation');
- await c.sendSummary({status:'跟踪中',turn:'轮到我方 · 红方',move:'红方 · 车八进九',evaluation:'红方较优（红方视角 2.84）',instruction:'把红车向上 9 格。',fromText:'第 2 列 · 第 10 行',toText:'第 2 列 · 第 1 行',hint:'留意对方下一步，沿绿色箭头走。',lastMove:'黑方刚走 象5进7',arrow:null});
+ await c.sendSummary({status:'跟踪中',turn:'轮到我方 · 红方',mySide:'w',move:'红方 · 车八进九',evaluation:'红方较优（红方视角 2.84）',evalPercent:78,evalBadge:'+2.84',pvText:'接：车八进九 → 将５平４ → 炮二平五',altMove:'次选：马八进七 (+1.95)',engineTag:'深度 15 · 原生',arrowEnabled:true,instruction:'把红车向上 9 格。',fromText:'第 2 列 · 第 10 行',toText:'第 2 列 · 第 1 行',hint:'留意对方下一步，沿绿色箭头走。',lastMove:'黑方刚走 象5进7',arrow:null});
  for(const [width,height] of [[300,260],[360,320],[500,520]]){
   c.resize(width,height);await settle(mini);const layout=await mini.webContents.executeJavaScript(`(()=>{const box=id=>{const b=document.querySelector(id).getBoundingClientRect();return {top:b.top,bottom:b.bottom,right:b.right,left:b.left};};return {width:innerWidth,height:innerHeight,close:box('#mini-close'),actions:box('.mini-actions'),grip:box('#mini-resize'),drag:getComputedStyle(document.querySelector('#mini-drag')).getPropertyValue('-webkit-app-region')};})()`);
   assert.ok(layout.actions.bottom<=layout.height&&layout.close.top>=0&&layout.grip.right<=layout.width);assert.equal(layout.drag,'drag');

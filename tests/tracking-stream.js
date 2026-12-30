@@ -37,11 +37,16 @@ export async function run(sourceId){
   advance('b3e3');await synced('wrong initial turn corrected from an observed red move');assert(test.summary().lastMove.includes('自动校正'),'correction not explained');
   advance('b10c8');await synced('black reply still switches to red after turn correction');
   await until(()=>test.summary().arrow&&test.summary().move.includes('红方'),'corrected red recommendation missing',22000);
-  // The default screen view hides manual-only tools; they remain reachable.
-  assert(!$('.desktop-analysis-options').open,'advanced settings expanded by default');assert(getComputedStyle($('.entry-row')).display!=='none'&&getComputedStyle($('.desktop-position-tools')).display==='none','manual tools not separated');
-  document.querySelector('[data-view=manual]').click();await until(()=>document.body.dataset.desktopView==='manual','manual workspace switch failed');assert(test.state()==='paused','switching to manual must pause tracking');assert(getComputedStyle($('.turn-editor')).display!=='none','manual turn controls unavailable');
-  document.querySelector('[data-view=screen]').click();document.querySelector('#capture-pause').click();await until(()=>test.state()==='tracking'&&test.summary().arrow,'resume failed',22000);
-  checks.push('manual tools remain accessible; tracking pauses and resumes');
+  // Unified single workbench: settings dialog stays closed by default, move strip and trial controls are hidden, and board-local edit pauses/resumes tracking.
+  assert(!$('#desktop-settings-dialog').open,'settings dialog expanded by default');
+  assert(getComputedStyle($('#move-strip')).display==='none','move strip should be hidden in desktop workbench');
+  assert(getComputedStyle($('#trial-controls')).display==='none','trial controls should be hidden in desktop workbench');
+  assert(getComputedStyle($('#rail-turn-switch')).display!=='none','turn toggle unavailable in unified rail');
+  assert(getComputedStyle($('#rail-engine-summary')).display!=='none','inline engine settings button missing');
+  $('#board-edit').click();await until(()=>document.body.classList.contains('editing-board'),'inline board edit toggle failed');assert(test.state()==='paused','entering board edit must pause tracking');
+  $('#board-edit').click();await until(()=>!document.body.classList.contains('editing-board'),'exiting board edit failed');
+  $('#capture-pause').click();await until(()=>test.state()==='tracking'&&test.summary().arrow,'resume failed',22000);
+  checks.push('unified workbench edit/settings controls work; tracking pauses and resumes');
   return {passed:true,checks,fen:writeFen(test.position().board,test.position().side),summary:test.summary()};
  }finally{clearInterval(pump);chess.delete();}
 }

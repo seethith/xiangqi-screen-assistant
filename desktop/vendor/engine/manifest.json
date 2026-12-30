@@ -1,0 +1,12 @@
+{
+  "sourceArchive": "dist/compliance/sources/fairy-stockfish-nnue.wasm-1.1.12-source.tar.gz",
+  "files": [
+    {
+      "file": "darwin-arm64/fairy-stockfish",
+      "platform": "darwin",
+      "arch": "arm64",
+      "bytes": 878496,
+      "sha256": "3cca9fdfb3023cf07affe83db1abfc3b275db12dca7a7a634e1878e9c7f3882d"
+    }
+  ]
+}

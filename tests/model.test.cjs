@@ -48,3 +48,74 @@ test('a transient observation or repeated video frame cannot switch the turn',as
   assert.equal(t.semanticProbeDue(1499,0),false);assert.equal(t.semanticProbeDue(1500,0),true);
  }finally{b.delete();}
 });
+test('resetting to standard starting position from midgame is detected as a new game and gated',async()=>{
+ const t=await tracking,d=await domain,f=await rules,gate=t.createObservationGate();
+ const midgame=d.readFen('4k4/3R1R3/2N1P4/9/9/9/9/9/9/4K4 b - - 0 1');
+ const fresh=d.readFen(d.START_FEN);
+ const observed=t.matchRecognizedMoves(f,midgame,{board:fresh.board,missing:[],uncertain:[]});
+ assert.equal(observed.state,'new-game');assert.equal(observed.nextSide,'w');
+ assert.equal(gate.observe(observed,1).state,'pending');
+ assert.equal(gate.observe(observed,2).state,'new-game');
+});
+test('EMA probability smoother absorbs 1-frame cursor/glow glitch and converges on real moves',async()=>{
+ const t=await tracking,m=await model,d=await domain,labels=m.MODEL_LABELS;
+ const makeProbs=(board,override={})=>{
+  const p=new Float32Array(90*16);
+  for(let i=0;i<90;i++){
+   const base=i*16;
+   if(override[i]){for(const [k,v] of Object.entries(override[i]))p[base+labels.indexOf(k)]=v;}
+   else p[base+labels.indexOf(board[i]||'.')]=1;
+  }
+  return m.decodeLayout({data:p});
+ };
+ const start=d.readFen(d.START_FEN).board,smoother=t.createProbabilitySmoother(0.62);
+ const clean=smoother.update(makeProbs(start),1);
+ assert.equal(clean.board[64],'C');
+ // 1-frame cursor/glow spike on square 64 (b3 red cannon) with 'x' at 0.58 and 'C' at 0.38
+ const glitched=smoother.update(makeProbs(start,{64:{x:0.58,C:0.38,'.':0.04}}),2);
+ assert.equal(glitched.board[64],'C');
+ // Real move b3e3: frame 1 starts moving, frame 2 converges strongly
+ const moved=d.moveBoard(start,'b3e3');
+ smoother.update(makeProbs(moved),3);
+ const settled=smoother.update(makeProbs(moved),4);
+ assert.equal(settled.board[64],null);assert.equal(settled.board[67],'C');assert.ok(settled.confidence[67]>80);
+});
+test('tolerant matching ignores localized cursor/glow occlusion on unchanged board and unrelated squares during moves',async()=>{
+ const t=await tracking,d=await domain,f=await rules,start=d.readFen(d.START_FEN);
+ // 2 squares covered by cursor/glow on static board -> still unchanged in tolerant mode
+ const noisyBoard=start.board.slice();noisyBoard[0]=null;noisyBoard[64]=null;
+ const staticRes=t.matchRecognizedMoves(f,start,{board:noisyBoard,missing:[0,64],uncertain:[0,64]},6000,{tolerateNoise:true});
+ assert.equal(staticRes.state,'unchanged');assert.equal(staticRes.toleratedNoise,2);
+ // Real move b3e3 while unrelated corner a10 (index 0) is covered by mouse cursor
+ const movedBoard=d.moveBoard(start.board,'b3e3');movedBoard[0]=null;
+ const movedRes=t.matchRecognizedMoves(f,start,{board:movedBoard,missing:[0],uncertain:[0]},6000,{tolerateNoise:true});
+ assert.equal(movedRes.state,'move');assert.deepEqual(movedRes.moves,['b3e3']);assert.equal(movedRes.toleratedNoise,1);
+ // Occluding move's own destination square must NOT guess the move
+ const blockedTo=d.moveBoard(start.board,'b3e3');blockedTo[67]=null;
+ const blockedRes=t.matchRecognizedMoves(f,start,{board:blockedTo,missing:[67],uncertain:[67]},6000,{tolerateNoise:true});
+ assert.equal(blockedRes.state,'uncertain');
+});
+test('ponder cache extracts legal instant replies from opponent-turn multi-PV results',async()=>{
+ const t=await tracking,d=await domain,f=await rules,b=new f.Board('xiangqi');
+ try{
+  b.push('b3e3');const oppPos=d.readFen(b.fen());
+  const cache=t.buildPonderCache(f,oppPos,[
+   {rank:1,depth:12,score:-35,scoreType:'cp',bound:false,pv:['b10c8','h1g3','a10b10']},
+   {rank:2,depth:11,score:-60,scoreType:'cp',bound:false,pv:['h10g8','b1c3']}
+  ]);
+  assert.equal(cache.size,2);
+  const hit=cache.get('b10c8');
+  assert.equal(hit.replyMove,'h1g3');assert.equal(hit.score,35);assert.equal(hit.side,'w');
+ }finally{b.delete();}
+});
+test('inferValidSide detects checked side on midgame lock and rejects impossible double-check boards',async()=>{
+ const t=await tracking,d=await domain,f=await rules;
+ // Red chariot at f8 right next to black general at e8 -> Black is in check, so Black MUST move even if Red is preferred.
+ const checkPos=d.readFen('9/9/4kR3/9/9/9/9/9/9/3K5 w - - 0 1');
+ const res=t.inferValidSide(f,checkPos.board,'w');
+ assert.equal(res.valid,true);assert.equal(res.side,'b');assert.equal(res.inferred,true);
+ // Double-check impossible board (black rook checking red king AND red rook checking black king simultaneously).
+ const impossible=d.readFen('9/9/4kR3/9/9/9/9/9/9/3Kr4 w - - 0 1');
+ const bad=t.inferValidSide(f,impossible.board,'w');
+ assert.equal(bad.valid,false);
+});

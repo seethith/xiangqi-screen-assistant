@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "application": "xiangqi-position-assistant",
-  "version": "1.5.3-beta.3",
+  "version": "1.6.0",
   "reviewDate": "2026-10-20",
   "applicationLicense": "GPL-3.0-or-later",
   "components": [
@@ -53,6 +53,31 @@
       ],
       "correspondingSource": "dist/compliance/sources/fairy-stockfish-nnue.wasm-1.1.12-source.tar.gz",
       "modified": false
+    },
+    {
+      "name": "Fairy-Stockfish Native CPU",
+      "version": "1.1.12",
+      "license": "GPL-3.0-or-later",
+      "source": "https://github.com/fairy-stockfish/fairy-stockfish.wasm/tree/b2e693ef1e111233ce3fb40685921708b3276ed6",
+      "licenseFiles": [
+        "dist/engine/Copying.txt",
+        "dist/engine/AUTHORS"
+      ],
+      "files": [
+        {
+          "path": "desktop/vendor/engine/darwin-arm64/fairy-stockfish",
+          "bytes": 878496,
+          "sha256": "3cca9fdfb3023cf07affe83db1abfc3b275db12dca7a7a634e1878e9c7f3882d"
+        },
+        {
+          "path": "desktop/vendor/engine/manifest.json",
+          "bytes": 329,
+          "sha256": "1e708020e57ad27b1a0bd1d05cb7d14cd5b4fdcacf6fc955d7a37ac8045c129c"
+        }
+      ],
+      "correspondingSource": "dist/compliance/sources/fairy-stockfish-nnue.wasm-1.1.12-source.tar.gz",
+      "modified": false,
+      "scope": "Native CPU binary compiled directly from the archived GPL source via scripts/build-native-engine.cjs"
     },
     {
       "name": "ffish",

@@ -34,6 +34,10 @@ runtime=root/'desktop/vendor/onnxruntime'
 assert not any('directml' in p.name.lower() or 'dxcompiler' in p.name.lower() or 'dxil.' in p.name.lower() for p in runtime.rglob('*'))
 for f in json.loads((runtime/'manifest.json').read_text(encoding='utf-8'))['files']:
     assert hashlib.sha256((runtime/f['file']).read_bytes()).hexdigest()==f['sha256'],f['file']
+native_engine=root/'desktop/vendor/engine'
+if (native_engine/'manifest.json').is_file():
+    for f in json.loads((native_engine/'manifest.json').read_text(encoding='utf-8'))['files']:
+        assert hashlib.sha256((native_engine/f['file']).read_bytes()).hexdigest()==f['sha256'],f['file']
 worker=(root/'desktop/model-worker.cjs').read_text(encoding='utf-8')
 assert "executionProviders:['cpu']" in worker and 'worker_threads' in worker
 installer=(root/'desktop/installer.nsi').read_text(encoding='utf-8')

@@ -2,7 +2,15 @@
 
 中国象棋摆盘、本地分析与桌面屏幕助手。支持手动摆局、FEN、截图识别、实时走棋跟踪、悬浮局势和游戏棋盘上的走法箭头。分析和屏幕识别均在本机完成，无需账号或付费 API。
 
-[下载新版 1.5.3-beta.3](https://github.com/seethith/xiangqi-screen-assistant/releases/tag/v1.5.3-beta.3) · [1.5.1 正式版](https://github.com/seethith/xiangqi-screen-assistant/releases/tag/v1.5.1) · [构建说明](dist/compliance/BUILDING.md) · [许可说明](dist/compliance/NOTICE.txt)
+[下载最新 1.6.0 正式版](https://github.com/seethith/xiangqi-screen-assistant/releases/tag/v1.6.0) · [1.5.1 历史版](https://github.com/seethith/xiangqi-screen-assistant/releases/tag/v1.5.1) · [构建说明](dist/compliance/BUILDING.md) · [许可说明](dist/compliance/NOTICE.txt)
+
+## 1.6.0 正式版
+
+- **「雅木宣纸」统一工作台重构**：合并屏幕跟踪与手动摆盘/走棋为单一界面，采用 macOS 原生融合顶栏、精工梨木棋盘（双层外框、14 处星位花、雕感楚河汉界与立体浮雕棋子）与清爽宣纸风右侧分析栏；将撤销/翻转/摆子就近放在棋盘上方，移除冗余试走模式与重复设置入口，并把引擎与思考设置整合为右侧唯一交互卡片。
+- **一键无感自动锁定读屏**：点击左上角「读屏跟踪」即可后台静默寻盘，连续两帧识别完整合法局面后直接锁定并出箭，无需倒计时或强制弹回确认；自动处理将军态先走方反推（如对方刚将军自动判我方应将），消除中途读屏误报。
+- **抗动效/光标干扰与流式秒出算法**：全盘 90×16 概率矩阵 EMA 帧间平滑、局部光标/发光遮挡容错、0.23 秒流式初招推送，以及对手回合预判缓存（命中预判 0ms 秒出）。
+- **原生 C++ 引擎 + 一键挂载外部 Pikafish**：macOS arm64 内置原生 Fairy-Stockfish（CC0 NNUE，2 线程约 174 万 NPS / 3 秒深度 18），Windows x64 使用多线程 WASM 增强引擎，双端均支持在设置中一键挂载外部原生 UCI 引擎（如 Pikafish）及自动匹配同目录 `.nnue` 权重（单进程互斥，绝不双倍占用内存）。
+- **macOS 置顶小窗与生命周期完善**：悬浮小窗升级为 `panel` 置顶层级，搭配 `skipTransformProcessType` 保持 Dock 图标常驻，新增顶部菜单栏「棋」常驻入口与 `activate` 主窗口一键唤回。
 
 ## 1.5.3-beta.3 预览版
 
@@ -56,7 +64,7 @@ npm run desktop
 
 模型约 40 MiB，下载地址、固定提交与 SHA-256 在 `desktop/models/manifest.json`；安装包已内置模型，无需用户下载。原生运行库及精确清单随源码提供。Windows CPU 接口的可复现编译入口见 `.github/workflows/native-windows.yml` 与 `scripts/native-cpu/`。
 
-打包：`npm run desktop:mac -- --config.directories.output=release/v1.5.3-beta.3`；`npm run desktop:win`（输出目录随 `package.json` 版本变化）。构建前须重新生成清单、source.zip 并完成检查。GitHub 的 Mac、Windows 验证工作流同样读取当前版本号；上传目标必须是草稿 Release。更多引擎 C++、Emscripten 与安装器构建方法见 [BUILDING.md](dist/compliance/BUILDING.md)。
+打包：`npm run desktop:mac -- --config.directories.output=release/v1.6.0`；`npm run desktop:win`（输出目录随 `package.json` 版本变化）。构建前须重新生成清单、source.zip 并完成检查。GitHub 的 Mac、Windows 验证工作流同样读取当前版本号；上传目标必须是草稿 Release。更多引擎 C++、Emscripten 与安装器构建方法见 [BUILDING.md](dist/compliance/BUILDING.md)。
 
 Windows 原生库需要微软 Visual C++ v14 x64 运行库；缺少时由用户从 [微软官方说明](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) 安装。安装器不会静默安装或代为接受其许可。
 

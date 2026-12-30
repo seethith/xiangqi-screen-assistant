@@ -1,25 +1,79 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><title>象棋屏幕助手 · 悬浮局势</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/mini.css"></head>
+<head>
+  <meta charset="UTF-8">
+  <title>象棋屏幕助手 · 悬浮局势</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/mini.css">
+</head>
 <body class="mini-body">
-<div class="mini-card">
-  <header class="mini-titlebar">
-    <div id="mini-drag" class="mini-drag" title="按住标题栏拖动窗口"><span class="mini-grip" aria-hidden="true">⠿</span><strong>棋 · 悬浮局势</strong></div>
-    <button id="mini-close" class="mini-close" aria-label="关闭悬浮窗" title="关闭小窗，继续后台分析和棋盘箭头">×</button>
-  </header>
-  <main class="mini-content">
-    <div id="mini-status" class="mini-status">未开始</div>
-    <div id="mini-turn" class="mini-turn" aria-live="polite">等待棋盘同步</div>
-    <div id="mini-eval" class="mini-eval" aria-live="polite">等待分析</div>
-    <div id="mini-move" class="mini-move">—</div>
-    <div id="mini-guide" class="mini-guide" hidden><p id="mini-instruction"></p><div class="mini-coordinates"><span>起</span><strong id="mini-from"></strong><b> → </b><span>落</span><strong id="mini-to"></strong></div></div>
-    <div id="mini-hint" class="mini-hint">点击“重新读取”选择浏览器或显示器</div>
-    <div id="mini-detail" class="mini-detail"></div>
-  </main>
-  <footer class="mini-footer">
-    <div class="mini-actions"><button id="mini-show">打开助手</button><button id="mini-pause" disabled>暂停</button><details class="mini-more"><summary>更多</summary><div><button id="mini-reset-size">恢复默认大小</button><button id="mini-restart">重新读取</button><button id="mini-stop" disabled>结束读取</button></div></details></div>
-  </footer>
-  <button id="mini-resize" class="mini-resize" aria-label="调整悬浮窗大小" title="拖动调整大小；方向键微调"></button>
-</div>
-<script type="module" src="/mini.js"></script>
-</body></html>
+  <div class="mini-card">
+    <header class="mini-titlebar">
+      <div id="mini-drag" class="mini-drag" title="按住标题栏拖动窗口">
+        <span class="mini-grip" aria-hidden="true">⠿</span>
+        <strong>悬浮局势</strong>
+      </div>
+      <button id="mini-side" class="mini-side-pill" data-side="w" title="点击切换我执红/黑">我执红</button>
+      <span id="mini-status" class="mini-status">未开始</span>
+      <button id="mini-close" class="mini-close" aria-label="关闭悬浮窗" title="关闭小窗，继续后台分析和棋盘箭头">×</button>
+    </header>
+
+    <main class="mini-content">
+      <div id="mini-eval-section" class="mini-eval-section">
+        <div class="mini-eval-meta">
+          <span id="mini-turn" class="mini-turn" aria-live="polite">等待棋盘同步</span>
+          <span id="mini-engine-tag" class="mini-engine-tag" hidden></span>
+        </div>
+        <div class="eval-bar-wrap" aria-label="红黑局势条">
+          <div class="eval-bar-track">
+            <div id="mini-eval-fill" class="eval-bar-fill" style="width:50%"></div>
+          </div>
+          <span id="mini-eval-badge" class="eval-bar-badge">均势</span>
+        </div>
+        <div id="mini-eval" class="mini-eval" aria-live="polite">等待分析</div>
+      </div>
+
+      <div id="mini-active-view">
+        <div id="mini-move" class="mini-move">—</div>
+        <div id="mini-threat" class="mini-threat" hidden></div>
+        <div id="mini-guide" class="mini-guide" hidden>
+          <p id="mini-instruction"></p>
+          <div class="mini-coordinates">
+            <span>起</span><strong id="mini-from"></strong><b> → </b><span>落</span><strong id="mini-to"></strong>
+          </div>
+        </div>
+        <div id="mini-pv" class="mini-pv" hidden></div>
+        <div id="mini-alt" class="mini-alt" hidden></div>
+        <div id="mini-hint" class="mini-hint">点击下方“读屏跟踪”自动识别屏幕棋局</div>
+        <div id="mini-detail" class="mini-detail"></div>
+      </div>
+
+      <div id="mini-idle-tips" class="mini-idle-tips" hidden>
+        <div class="mini-step"><span>1</span>点下方 <strong>读屏跟踪</strong>，切回你的象棋窗口</div>
+        <div class="mini-step"><span>2</span>后台自动寻找并锁定棋盘，无需手动确认</div>
+        <div class="mini-step"><span>3</span>实时给出局势条、推荐走法与棋盘箭头</div>
+      </div>
+    </main>
+
+    <footer class="mini-footer">
+      <div class="mini-actions">
+        <button id="mini-start" class="primary" hidden>读屏跟踪</button>
+        <button id="mini-show">主窗口</button>
+        <button id="mini-pause" disabled>暂停</button>
+        <button id="mini-arrow-toggle" aria-pressed="true" title="开关棋盘上的绿色走法箭头">箭头 开</button>
+        <details class="mini-more">
+          <summary>更多</summary>
+          <div>
+            <button id="mini-flip-turn">换先走方</button>
+            <button id="mini-reset-size">恢复默认大小</button>
+            <button id="mini-restart">切换屏幕 / 手动框选</button>
+            <button id="mini-stop" disabled>结束跟踪</button>
+          </div>
+        </details>
+      </div>
+    </footer>
+    <button id="mini-resize" class="mini-resize" aria-label="调整悬浮窗大小" title="拖动调整大小；方向键微调"></button>
+  </div>
+  <script type="module" src="/mini.js"></script>
+</body>
+</html>
