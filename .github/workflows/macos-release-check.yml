@@ -3,7 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       upload_release:
-        description: Upload tested DMG and source to an existing draft release
+        description: Upload tested DMG and source to an existing release
+        type: boolean
+        default: false
+      allow_published_release:
+        description: Allow uploading to an already published release instead of requiring draft
         type: boolean
         default: false
 permissions:
@@ -41,13 +45,15 @@ jobs:
           hdiutil verify "release/v$version/象棋屏幕助手-$version-arm64.dmg"
           cp "release/v$version/象棋屏幕助手-$version-arm64.dmg" "release/v$version/xiangqi-screen-assistant-$version-mac-arm64.dmg"
           cp dist/source.zip "release/v$version/xiangqi-screen-assistant-$version-source.zip"
-      - name: Upload tested package and source to draft release
+      - name: Upload tested package and source to release
         if: inputs.upload_release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p 'require("./package.json").version')
-          test "$(gh release view "v$version" --json isDraft --jq '.isDraft')" = true
+          if [ "${{ inputs.allow_published_release }}" != "true" ]; then
+            test "$(gh release view "v$version" --json isDraft --jq '.isDraft')" = true
+          fi
           gh release upload "v$version" "release/v$version/xiangqi-screen-assistant-$version-mac-arm64.dmg" "release/v$version/xiangqi-screen-assistant-$version-source.zip" --clobber
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.upload_release }}
